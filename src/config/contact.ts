@@ -10,7 +10,7 @@ export const COMPANY_EMAIL = 'jmtransport.pa@gmail.com';
 export const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/jmtransportgroup/',
   facebook: 'https://www.facebook.com/people/JM-Transport-Group/100063480096743/',
-  tiktok: 'https://www.tiktok.com/@jmtransportpanama',
+  tiktok: 'https://www.tiktok.com/@jmtransportgroup',
   linkedin: 'https://www.linkedin.com/company/jm-transport-panama/',
 } as const;
 
