@@ -1,0 +1,64 @@
+/* Página de Términos y Condiciones.
+   Reutiliza la tipografía y el encabezado de about_us.css (.ab-*). */
+
+.terms-hero {
+  padding-bottom: 48px;
+}
+
+.terms-hero .ab-massive-display {
+  margin-bottom: 24px;
+}
+
+.terms-updated {
+  font-size: 0.9rem;
+  color: rgba(18, 18, 18, 0.55);
+}
+
+.terms-body {
+  padding: 24px 0 120px;
+}
+
+.terms-body .ab-canvas-container {
+  max-width: 860px;
+}
+
+.terms-section {
+  padding: 28px 0;
+  border-top: 1px solid rgba(18, 18, 18, 0.1);
+  scroll-margin-top: 110px; /* evita que la navbar fija tape el título al saltar con #ancla */
+}
+
+.terms-section h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+  color: var(--color-primary, #121212);
+}
+
+.terms-section p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(18, 18, 18, 0.75);
+  margin: 0 0 10px;
+}
+
+.terms-section a {
+  color: var(--color-secondary, #0a65fe);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.terms-section a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .terms-hero .ab-massive-display {
+    font-size: 2.6rem;
+  }
+
+  .terms-body {
+    padding-bottom: 80px;
+  }
+}

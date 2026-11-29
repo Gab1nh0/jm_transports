@@ -2,7 +2,8 @@ import './css/about_us.css';
 import { useState, useEffect } from 'react';
 import Navbarwhite from '../components/navbar_fondo.tsx';
 import Footer from '../components/footer.tsx';
-import { useLang } from '../context/LanguageContext';
+import { useLang } from '../context/language';
+import { COMPANY_LANDLINE, openWhatsApp } from '../config/contact';
 
 
 export default function AboutUs() {
@@ -12,9 +13,6 @@ export default function AboutUs() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-
-  // Número de WhatsApp oficial de la empresa
-  const companyPhone = '50762166675';
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -28,8 +26,7 @@ export default function AboutUs() {
       ? 'Hello, JM Transport Group!  I would like to request premium concierge assistance to coordinate a private transfer in Panama.'
       : '¡Hola, JM Transport Group!  Me gustaría solicitar asistencia personalizada de conserjería para coordinar un traslado privado en Panamá.';
 
-    const encodedMessage = encodeURIComponent(genericMessage);
-    window.open(`https://wa.me/${companyPhone}?text=${encodedMessage}`, '_blank');
+    openWhatsApp(genericMessage);
   };
 
   // 2. Funcionalidad optimizada para los datos estructurados del Formulario
@@ -69,8 +66,7 @@ export default function AboutUs() {
       ' *JM Transport Group* — *Movilidad Premium en Panamá*'
     ];
 
-    const encodedFormMessage = encodeURIComponent(structuredLines.join('\n'));
-    window.open(`https://wa.me/${companyPhone}?text=${encodedFormMessage}`, '_blank');
+    openWhatsApp(structuredLines.join('\n'));
   };
 
   return (
@@ -241,7 +237,7 @@ export default function AboutUs() {
                   </div>
                   <div className="ab-fine-block">
                     <h5>{lang === 'en' ? 'Channels' : 'Canales Directos'}</h5>
-                    <p><a href="tel:+5073104785" className="ab-stark-link">{t('about.contact.phone').replace('Landline: ', '').replace('Teléfono fijo: ', '')}</a></p>
+                    <p><a href={`tel:${COMPANY_LANDLINE}`} className="ab-stark-link">{t('about.contact.phone').replace('Landline: ', '').replace('Teléfono fijo: ', '')}</a></p>
                     {/* Disparador de WhatsApp */}
                     <a href="#" onClick={handleConciergeRedirect} className="ab-tertiary-action-pill">
                       <span className="ab-pulse-amber-dot" /> WhatsApp Concierge 24/7

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './css/ServicesSection.css';
-import { useLang } from '../context/LanguageContext';
+import { useLang } from '../context/language';
+import { whatsappUrl } from '../config/contact';
 
 interface ServiceDetail {
   id: string;
@@ -53,11 +54,25 @@ const SERVICES_DETAILS: Record<string, ServiceDetail> = {
   }
 };
 
+// Mensaje prellenado de WhatsApp para cotizar cada servicio
+const QUOTE_MESSAGES: Record<string, { en: string; es: string }> = {
+  airport: {
+    en: 'Hello, JM Transport Group!  I would like to quote an Airport Transfer service (PTY/PAC).  Could you please assist me with availability and vehicle rates?',
+    es: '¡Hola, JM Transport Group!  Me gustaría cotizar un servicio de Traslado al Aeropuerto (PTY/PAC).  ¿Podrían ayudarme con la disponibilidad y tarifas de vehículos?',
+  },
+  corporate: {
+    en: 'Hello, JM Transport Group!  I am interested in quoting an Executive Chauffeur service for corporate logistics / business mobility.  Corporate details required.',
+    es: '¡Hola, JM Transport Group!  Estoy interesado en cotizar un servicio de Chófer Ejecutivo para logística corporativa / movilidad de negocios.  Requiero detalles corporativos.',
+  },
+  tours: {
+    en: 'Hello, JM Transport Group!  I would like to plan and quote a Private Custom Tour to explore iconic destinations in Panama. ',
+    es: '¡Hola, JM Transport Group!  Me gustaría planificar y cotizar un Tour Privado Personalizado para explorar destinos icónicos en Panamá. ',
+  },
+};
+
 export const ServicesSection: React.FC = () => {
   const { lang, t } = useLang();
   const [activeService, setActiveService] = useState<ServiceDetail | null>(null);
-
-  const companyPhone = '50762166675';
 
   const openModal = (id: string) => {
     setActiveService(SERVICES_DETAILS[id]);
@@ -67,33 +82,16 @@ export const ServicesSection: React.FC = () => {
     setActiveService(null);
   };
 
-  // Funcionalidad dinámica para generar el mensaje personalizado de WhatsApp
-  const handleQuoteRedirect = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
+  // Cerrar el modal con la tecla Escape
+  useEffect(() => {
     if (!activeService) return;
-
-    let customMessage = '';
-
-    if (activeService.id === 'airport') {
-      customMessage = lang === 'en'
-        ? 'Hello, JM Transport Group!  I would like to quote an Airport Transfer service (PTY/PAC).  Could you please assist me with availability and vehicle rates?'
-        : '¡Hola, JM Transport Group!  Me gustaría cotizar un servicio de Traslado al Aeropuerto (PTY/PAC).  ¿Podrían ayudarme con la disponibilidad y tarifas de vehículos?';
-    } else if (activeService.id === 'corporate') {
-      customMessage = lang === 'en'
-        ? 'Hello, JM Transport Group!  I am interested in quoting an Executive Chauffeur service for corporate logistics / business mobility.  Corporate details required.'
-        : '¡Hola, JM Transport Group!  Estoy interesado en cotizar un servicio de Chófer Ejecutivo para logística corporativa / movilidad de negocios.  Requiero detalles corporativos.';
-    } else if (activeService.id === 'tours') {
-      customMessage = lang === 'en'
-        ? 'Hello, JM Transport Group!  I would like to plan and quote a Private Custom Tour to explore iconic destinations in Panama. '
-        : '¡Hola, JM Transport Group!  Me gustaría planificar y cotizar un Tour Privado Personalizado para explorar destinos icónicos en Panamá. ';
-    }
-
-    const encodedMessage = encodeURIComponent(customMessage);
-    window.open(`https://wa.me/${companyPhone}?text=${encodedMessage}`, '_blank');
-  };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setActiveService(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeService]);
 
   return (
-    <section className="services-section">
+    <section className="services-section" id="services">
       <div className="services-header">
         <span>{t('services.header')}</span>
         <h2>{t('services.title')}</h2>
@@ -136,7 +134,7 @@ export const ServicesSection: React.FC = () => {
       {activeService && (
         <div className="service-modal-overlay" onClick={closeModal}>
           <div className="service-modal-window" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={closeModal}>&times;</button>
+            <button className="modal-close-btn" onClick={closeModal} aria-label="Close">&times;</button>
             
             <span className="modal-tag">{t('services.modal.tag')}</span>
             <h2>{t(activeService.titleKey)}</h2>
@@ -175,7 +173,12 @@ export const ServicesSection: React.FC = () => {
 
             <div className="modal-actions">
               {/* Enlace de WhatsApp con manejador dinámico personalizado */}
-              <a href="#" onClick={handleQuoteRedirect} className="modal-btn-quote">
+              <a
+                href={whatsappUrl(QUOTE_MESSAGES[activeService.id]?.[lang])}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="modal-btn-quote"
+              >
                 {t('services.modal.quote')}
               </a>
             </div>

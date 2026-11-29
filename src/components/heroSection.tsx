@@ -1,20 +1,18 @@
 import './css/heroSection.css';
-import { useLang } from '../context/LanguageContext';
+import { useLang } from '../context/language';
 import { useNavigate } from 'react-router-dom';
+import { openWhatsApp } from '../config/contact';
 
 export const Hero = () => {
   const { lang, t } = useLang();
   const navigate = useNavigate();
-
-  const companyPhone = '50762166675';
 
   const handleWhatsAppContact = () => {
     const customMessage = lang === 'en'
       ? 'Hello, JM Transport Group!  I just visited your website and would like to get custom information regarding private transport services in Panama. '
       : '¡Hola, JM Transport Group!  Acabo de entrar a su sitio web y me gustaría recibir información personalizada sobre sus servicios de transporte privado en Panamá. ';
 
-    const encodedMessage = encodeURIComponent(customMessage);
-    window.open(`https://wa.me/${companyPhone}?text=${encodedMessage}`, '_blank');
+    openWhatsApp(customMessage);
   };
 
   const handleScrollToTours = () => {
