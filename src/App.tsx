@@ -1,27 +1,24 @@
-import './App.css'
-import { Hero } from './components/heroSection';
-import  Footer  from './components/footer';
-import Tours from './components/TourCard';
-import Navbar from './components/navbar';
-import { ServicesSection } from './components/ServicesSection';
-import { SocialPill } from './components/SocialPill';
-import { FleetSection } from './pages/fleet';
-import { useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import Navbar from './components/navbar';
+import { Hero } from './components/heroSection';
+import { SocialPill } from './components/SocialPill';
+import { ServicesSection } from './components/ServicesSection';
+import Tours from './components/TourCard';
+import { FleetSection } from './components/FleetSection';
+import Footer from './components/footer';
 
+/** Página de inicio. */
 function App() {
+  const location = useLocation();
 
-    const location = useLocation();
-
+  // Si llegamos desde otra página con { state: { scrollTo: '#seccion' } }, hacer scroll a esa sección
   useEffect(() => {
     const scrollTo = location.state?.scrollTo;
     if (!scrollTo) return;
 
     const timeout = setTimeout(() => {
-      const element = document.querySelector(scrollTo);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      document.querySelector(scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
     return () => clearTimeout(timeout);
   }, [location.state]);
@@ -30,15 +27,13 @@ function App() {
     <div>
       <Navbar />
       <Hero />
-      <SocialPill/>
+      <SocialPill />
       <ServicesSection />
       <Tours />
-      <FleetSection/>
+      <FleetSection />
       <Footer />
     </div>
-
-
-  )
+  );
 }
 
-export default App
+export default App;

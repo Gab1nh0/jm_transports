@@ -1,63 +1,38 @@
 import React, { useState, useEffect } from 'react';
-import { FaInstagram, FaFacebookF, FaTiktok, FaLinkedinIn } from 'react-icons/fa'; 
+import { FaInstagram, FaFacebookF, FaTiktok, FaLinkedinIn } from 'react-icons/fa';
+import { SOCIAL_LINKS } from '../config/contact';
 import './css/SocialPill.css';
+
+const SOCIALS = [
+  { href: SOCIAL_LINKS.instagram, className: 'instagram', label: 'Instagram', Icon: FaInstagram },
+  { href: SOCIAL_LINKS.facebook, className: 'facebook', label: 'Facebook', Icon: FaFacebookF },
+  { href: SOCIAL_LINKS.tiktok, className: 'tiktok', label: 'TikTok', Icon: FaTiktok },
+  { href: SOCIAL_LINKS.linkedin, className: 'linkedin', label: 'LinkedIn', Icon: FaLinkedinIn },
+];
 
 export const SocialPill: React.FC = () => {
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      if (currentScrollY < 400) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsVisible(window.scrollY < 400);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
     <div className={`social-pill-container ${isVisible ? 'show' : 'hide'}`}>
-      <a 
-        href="https://www.instagram.com/jmtransportgroup?utm_source=qr" 
-        target="_blank" 
-        rel="noopener noreferrer" 
-        className="social-icon instagram"
-        aria-label="Instagram"
-      >
-        <FaInstagram />
-      </a>
-      <a 
-        href="https://www.facebook.com/share/14esQusDxQT/?mibextid=wwXIfr" 
-        target="_blank" 
-        rel="noopener noreferrer" 
-        className="social-icon facebook"
-        aria-label="Facebook"
-      >
-        <FaFacebookF />
-      </a>
-      <a 
-        href="https://www.tiktok.com/@jmtransportpanama?is_from_webapp=1&sender_device=pc" 
-        target="_blank" 
-        rel="noopener noreferrer" 
-        className="social-icon tiktok"
-        aria-label="TikTok"
-      >
-        <FaTiktok />
-      </a>
-    
-      <a 
-        href="https://www.linkedin.com/company/jm-transport-panama/" 
-        target="_blank" 
-        rel="noopener noreferrer" 
-        className="social-icon linkedin"
-        aria-label="LinkedIn"
-      >
-        <FaLinkedinIn />
-      </a>
+      {SOCIALS.map(({ href, className, label, Icon }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`social-icon ${className}`}
+          aria-label={label}
+        >
+          <Icon />
+        </a>
+      ))}
     </div>
   );
 };

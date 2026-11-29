@@ -1,27 +1,63 @@
-import './css/tours.css';
+import './css/booking.css';
 import { useSearchParams } from 'react-router-dom';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Footer from '../components/footer.tsx';
 import Navbarwhite from '../components/navbar_fondo.tsx';
-import { useLang } from '../context/LanguageContext.tsx'; 
+import { BOOKING_VEHICLES, findVehicleBySlug } from '../data/fleet';
+import { BOOKING_TOURS, findTourBySlug } from '../data/tours';
+import { COMPANY_EMAIL, COMPANY_WHATSAPP_DISPLAY, openWhatsApp } from '../config/contact';
+import { useLang } from '../context/language'; 
 
 // Librería internacional de teléfono
 import { PhoneInput } from 'react-international-phone';
 import 'react-international-phone/style.css';
 
+type ServiceType = '' | 'transfer' | 'tour' | 'corporate';
+
+/**
+ * Traduce el parámetro ?tour=<slug> a la preselección del formulario.
+ * Acepta slugs de vehículos, de tours y algunos alias de servicio.
+ */
+function getInitialSelection(param: string) {
+  const vehicle = findVehicleBySlug(param);
+  if (vehicle) return { serviceType: 'transfer' as ServiceType, vehicle: vehicle.name };
+
+  if (param === 'airport' || param === 'shuttle' || param === 'transfer') {
+    return { serviceType: 'transfer' as ServiceType };
+  }
+  if (param === 'custom' || param === 'personalized') {
+    return { serviceType: 'corporate' as ServiceType, subCategory: 'personal' };
+  }
+  if (param === 'corporate') {
+    return { serviceType: 'corporate' as ServiceType, subCategory: 'corporate' };
+  }
+  if (param) {
+    return { serviceType: 'tour' as ServiceType, tour: findTourBySlug(param)?.bookingName };
+  }
+  return { serviceType: '' as ServiceType };
+}
+
+/**
+ * Página de reservas. El formulario se vuelve a montar cuando cambia ?tour=
+ * (por ejemplo, al usar un enlace del footer estando ya en esta página),
+ * así la preselección siempre corresponde a la URL.
+ */
 export default function Booking() {
   const [searchParams] = useSearchParams();
-  const { lang, t } = useLang();
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const tourParam = searchParams.get('tour') || '';
+  return <BookingForm key={tourParam} tourParam={tourParam} />;
+}
 
-  const companyPhone = '50762166675';
+function BookingForm({ tourParam }: { tourParam: string }) {
+  const { lang, t } = useLang();
+  const [initial] = useState(() => getInitialSelection(tourParam));
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   // Estados comunes controlados
-  const [serviceType, setServiceType] = useState('');
+  const [serviceType, setServiceType] = useState<string>(initial.serviceType);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [people, setPeople] = useState('1');
@@ -38,16 +74,16 @@ export default function Booking() {
   const [airport, setAirport] = useState('');
   const [flightNum, setFlightNum] = useState('');
   const [flightTime, setFlightTime] = useState('');
-  const [selectedVehicle, setSelectedVehicle] = useState('');
+  const [selectedVehicle, setSelectedVehicle] = useState(initial.vehicle ?? '');
 
   // Estados - Tours Organizados
-  const [selectedTour, setSelectedTour] = useState('');
+  const [selectedTour, setSelectedTour] = useState(initial.tour ?? '');
   const [pickupLocation, setPickupLocation] = useState('');
   const [tourDuration, setTourDuration] = useState('');
 
 
   // Estados - Personalizados & Corporativos
-  const [subCategory, setSubCategory] = useState('personal'); 
+  const [subCategory, setSubCategory] = useState(initial.subCategory ?? 'personal');
   const [experienceType, setExperienceType] = useState('');
   const [budget, setBudget] = useState('');
   const [companyName, setCompanyName] = useState('');
@@ -55,55 +91,13 @@ export default function Booking() {
   const [staffRequirements, setStaffRequirements] = useState('');
   const [detailedDescription, setDetailedDescription] = useState('');
 
-  // Sincronización inteligente de parámetros URL
-  useEffect(() => {
-    const tourParam = searchParams.get('tour') || '';
-    if (!tourParam) return;
-
-    const fleetKeys = [
-      'chevrolet-suburban', 'mercedes-benz-sprinter', 'toyota-prado', 
-      'kia-carens', 'kia-carnival', 'geely-okavango', 'chery-tiggo-8-pro', 
-      'suzuki-xl7', 'toyota-coaster', 'toyota-hiace', 'hyundai-universe'
-    ];
-
-    if (fleetKeys.includes(tourParam)) {
-      setServiceType('transfer');
-      const formattedVehicle = tourParam
-        .split('-')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
-      setSelectedVehicle(formattedVehicle);
-    } else if (tourParam === 'airport' || tourParam === 'shuttle' || tourParam === 'transfer') {
-      setServiceType('transfer');
-    } else if (tourParam === 'custom' || tourParam === 'personalized') {
-      setServiceType('corporate');
-      setSubCategory('personal');
-    } else if (tourParam === 'corporate') {
-      setServiceType('corporate');
-      setSubCategory('corporate');
-    } else {
-      setServiceType('tour');
-      const tourNamesMap: Record<string, string> = {
-        'san-blas': 'Pasadía San Blas 2026',
-        'monkey-tour': 'Monkey Tour',
-        'city-tour': 'City Tour Panamá',
-        'playas': 'Beach Transfers',
-        'colon': 'Colón Histórico Tour',
-        'portobelo': 'Portobelo Adventure'
-      };
-      if (tourNamesMap[tourParam]) {
-        setSelectedTour(tourNamesMap[tourParam]);
-      }
-    }
-  }, [searchParams]);
-
   const handleSupportRedirect = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     const supportMessage = lang === 'en'
       ? 'Hello, JM Transport Group! I am on the booking page and would like to request premium assistance to coordinate an active itinerary.'
       : '¡Hola, JM Transport Group! Estoy en la página de reservas y me gustaría solicitar asistencia premium para coordinar un itinerario activo.';
     
-    window.open(`https://wa.me/${companyPhone}?text=${encodeURIComponent(supportMessage)}`, '_blank');
+    openWhatsApp(supportMessage);
   };
 
   const handleConsentSocialsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -232,8 +226,7 @@ export default function Booking() {
 
     lines.push('', '__________________________________________', ' *JM Transport Group* — *Panama Premium Mobility*');
 
-    const message = encodeURIComponent(lines.join('\n'));
-    window.open(`https://wa.me/${companyPhone}?text=${message}`, '_blank');
+    openWhatsApp(lines.join('\n'));
   };
 
   return (
@@ -320,7 +313,7 @@ export default function Booking() {
                   </div>
 
                   {/* Teléfono Internacional integrado */}
-                  <div className="bk-field full" ref={dropdownRef}>
+                  <div className="bk-field full">
                     <label>{t('bk.phoneLabel')}</label>
                     <div className="bk-phone-library-wrapper">
                       <PhoneInput
@@ -385,17 +378,9 @@ export default function Booking() {
                     <label>{t('bk.fleetLabel')}</label>
                     <select value={selectedVehicle} onChange={e => setSelectedVehicle(e.target.value)} required>
                       <option value="">{t('bk.selectVehicle')}</option>
-                      <option value="Chevrolet Suburban">Chevrolet Suburban (VIP SUV)</option>
-                      <option value="Mercedes-Benz Sprinter">Mercedes-Benz Sprinter (Luxury Van)</option>
-                      <option value="Toyota Prado">Toyota Prado (VIP SUV)</option>
-                      <option value="Kia Carens">Kia Carens (SUV)</option>
-                      <option value="Kia Carnival">Kia Carnival (SUV)</option>
-                      <option value="Geely Okavango">Geely Okavango (SUV)</option>
-                      <option value="Chery Tiggo 8 Pro">Chery Tiggo 8 Pro (SUV)</option>
-                      <option value="Suzuki XL7">Suzuki XL7 (SUV)</option>
-                      <option value="Toyota Coaster">Toyota Coaster (Group Bus)</option>
-                      <option value="Toyota Hiace">Toyota Hiace (Group Van)</option>
-                      <option value="Hyundai Universe">Hyundai Universe (Premium Bus)</option>
+                      {BOOKING_VEHICLES.map(v => (
+                        <option key={v.slug} value={v.name}>{v.name} ({v.category})</option>
+                      ))}
                     </select>
                   </div>
                 </>
@@ -407,12 +392,9 @@ export default function Booking() {
                     <label>{t('bk.tourSelectLabel')}</label>
                     <select value={selectedTour} onChange={e => setSelectedTour(e.target.value)} required>
                       <option value="">{t('bk.selectTour')}</option>
-                      <option value="Pasadía San Blas 2026">Pasadía San Blas 2026</option>
-                      <option value="Monkey Tour">Monkey Tour</option>
-                      <option value="City Tour Panamá">City Tour Panamá</option>
-                      <option value="Beach Transfers">Beach Transfers</option>
-                      <option value="Colón Histórico Tour">Colón Histórico Tour</option>
-                      <option value="Portobelo Adventure">Portobelo Adventure</option>
+                      {BOOKING_TOURS.map(tour => (
+                        <option key={tour.slug} value={tour.bookingName}>{tour.bookingName}</option>
+                      ))}
                       <option value="custom">{t('bk.tourCustom')}</option>
                     </select>
                   </div>
@@ -550,7 +532,7 @@ export default function Booking() {
                 </div>
                 <div className="bk-contact-info">
                   <strong>{lang === 'en' ? 'Instant Helpline' : 'Línea Directa'}</strong>
-                  <span>+507 6216-6675</span>
+                  <span>{COMPANY_WHATSAPP_DISPLAY}</span>
                 </div>
               </div>
 
@@ -563,7 +545,7 @@ export default function Booking() {
                 </div>
                 <div className="bk-contact-info">
                   <strong>{lang === 'en' ? 'Email Desk' : 'Soporte vía Correo'}</strong>
-                  <span>jmtransport.pa@gmail.com</span>
+                  <span>{COMPANY_EMAIL}</span>
                 </div>
               </div>
 

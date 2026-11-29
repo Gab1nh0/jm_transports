@@ -1,0 +1,20 @@
+/* Subconjunto de flag-icons: solo las banderas que usa el selector de idioma.
+   Reglas copiadas de flag-icons/css/flag-icons.css para mantener el mismo aspecto. */
+.fi {
+  background-size: contain;
+  background-position: 50%;
+  background-repeat: no-repeat;
+  position: relative;
+  display: inline-block;
+  width: 1.333333em;
+  line-height: 1em;
+}
+.fi:before {
+  content: "\00a0"; /* espacio de no separación: da altura a la bandera */
+}
+.fi-us {
+  background-image: url(../../assets/flags/us.svg);
+}
+.fi-pa {
+  background-image: url(../../assets/flags/pa.svg);
+}

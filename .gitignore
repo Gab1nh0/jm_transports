@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Firebase CLI cache
+.firebase/
+
+# SonarQube (el archivo de propiedades contiene un token: no subirlo)
+.scannerwork/
+sonar-project.properties

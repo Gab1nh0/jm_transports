@@ -1,75 +1,45 @@
-# React + TypeScript + Vite
+# JM Transport Group
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Sitio web de JM Transport Group (transporte privado, traslados al aeropuerto y tours en Panamá).
+Hecho con React 19 + TypeScript + Vite y desplegado en Firebase Hosting.
 
-Currently, two official plugins are available:
+## Desarrollo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev       # servidor local con recarga en caliente
+npm run lint      # revisa el código con ESLint
+npm run build     # compila TypeScript y genera dist/
+npm run preview   # sirve dist/ localmente
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Despliegue
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Cada push/merge a `main` se compila y publica automáticamente en Firebase Hosting
+(`.github/workflows/firebase-hosting-merge.yml`). Los pull requests generan una
+vista previa (`firebase-hosting-pull-request.yml`).
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Estructura
+
 ```
+src/
+├── main.tsx              Rutas de la app (/, /booking, /about-us, /terms)
+├── App.tsx               Página de inicio (arma las secciones)
+├── config/contact.ts     WhatsApp, teléfono, correo y redes sociales (un solo lugar)
+├── i18n/translations.ts  Textos en español e inglés
+├── context/              Proveedor de idioma (LanguageProvider) y hook useLang()
+├── data/                 Datos de flota, tours y términos y condiciones
+├── hooks/                Lógica reutilizable (navbar, navegación a secciones)
+├── components/           Secciones y piezas de la UI
+│   ├── shared/           Logo y selector de idioma usados por varias barras
+│   └── css/
+└── pages/                Páginas completas (reservas, about, términos)
+    └── css/
+```
+
+### Tareas comunes
+
+- **Cambiar el número de WhatsApp o una red social:** `src/config/contact.ts`.
+- **Agregar un vehículo:** `src/data/fleet.ts` (aparece en la sección de flota y en el formulario de reservas).
+- **Agregar un tour:** `src/data/tours.ts` + sus textos `tours.<key>.*` en `src/i18n/translations.ts`.
+- **Editar los términos y condiciones:** `src/data/terms.ts`.
